@@ -8,7 +8,9 @@ export const HOSTS = ['app.shop.test', 'evil.test'];
 
 /** A throwaway self-signed certificate for every test host, made with openssl on each run. */
 export function makeCert(): { key: Buffer; cert: Buffer } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-redirect-guards-tls-'));
+  const dir = fs.mkdtempSync(
+    path.join(os.tmpdir(), 'open-redirect-guards-tls-'),
+  );
   const key = path.join(dir, 'key.pem');
   const cert = path.join(dir, 'cert.pem');
   const san = HOSTS.map((h) => `DNS:${h}`).join(',');
@@ -35,7 +37,10 @@ export function makeCert(): { key: Buffer; cert: Buffer } {
     ],
     { stdio: 'ignore' },
   );
-  const out = { key: fs.readFileSync(key), cert: fs.readFileSync(cert) };
+  const out = {
+    key: fs.readFileSync(key),
+    cert: fs.readFileSync(cert),
+  };
   fs.rmSync(dir, { recursive: true, force: true });
   return out;
 }

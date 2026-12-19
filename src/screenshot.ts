@@ -9,7 +9,9 @@ const out = process.argv[2] ?? 'results/landed.png';
 const server = await startServer();
 const browser = await Browser.launch(server.port);
 const page = await browser.newPage();
-await page.goto(`${APP}/login?${guardQuery('parsed-path', 'server', PAYLOADS['/.//'])}`);
+await page.goto(
+  `${APP}/login?${guardQuery('parsed-path', 'server', PAYLOADS['/.//'])}`,
+);
 const arrived = page.loaded();
 await page.run(`(() => {
   document.querySelector('[name=email]').value = ${JSON.stringify(USER.email)};

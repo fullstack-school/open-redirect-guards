@@ -14,7 +14,10 @@ const CANDIDATES = [
 
 export function chromePath(): string {
   const found = CANDIDATES.find((p) => p && fs.existsSync(p));
-  if (!found) throw new Error('No Chrome found: set CHROME to the browser binary');
+  if (!found)
+    throw new Error(
+      'No Chrome found: set CHROME to the browser binary',
+    );
   return found;
 }
 
@@ -36,8 +39,14 @@ function chromeArgs(profile: string, port: number): string[] {
 }
 // #endregion chromeArgs
 
-type Pending = { resolve: (v: Record<string, unknown>) => void; reject: (e: Error) => void };
-type Listener = (params: Record<string, unknown>, sessionId?: string) => void;
+type Pending = {
+  resolve: (v: Record<string, unknown>) => void;
+  reject: (e: Error) => void;
+};
+type Listener = (
+  params: Record<string, unknown>,
+  sessionId?: string,
+) => void;
 
 /** Headless Chrome over the DevTools protocol, no browser library. */
 export class Browser {
@@ -49,7 +58,11 @@ export class Browser {
   #listeners = new Map<string, Set<Listener>>();
   version = '';
 
-  private constructor(ws: WebSocket, chrome: ChildProcess, profile: string) {
+  private constructor(
+    ws: WebSocket,
+    chrome: ChildProcess,
+    profile: string,
+  ) {
     this.#ws = ws;
     this.#chrome = chrome;
     this.#profile = profile;
@@ -61,7 +74,8 @@ export class Browser {
         if (msg.error) p?.reject(new Error(msg.error.message));
         else p?.resolve(msg.result);
       } else {
-        for (const fn of this.#listeners.get(msg.method) ?? []) fn(msg.params, msg.sessionId);
+        for (const fn of this.#listeners.get(msg.method) ?? [])
+          fn(msg.params, msg.sessionId);
       }
     });
   }
@@ -70,20 +84,34 @@ export class Browser {
    * `thirdPartyCookies: 'allowed'` is a regular Chrome window's default; 'blocked' is incognito's, and
    * Safari's and Firefox's. A fresh headless profile blocks them, so the profile says which one it wants.
    */
-  static async launch(port: number, { thirdPartyCookies = 'allowed' } = {}): Promise<Browser> {
-    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'open-redirect-guards-chrome-'));
+  static async launch(
+    port: number,
+    { thirdPartyCookies = 'allowed' } = {},
+  ): Promise<Browser> {
+    const profile = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'open-redirect-guards-chrome-'),
+    );
     const block = thirdPartyCookies === 'blocked';
     fs.mkdirSync(path.join(profile, 'Default'));
     fs.writeFileSync(
       path.join(profile, 'Default', 'Preferences'),
       JSON.stringify({
-        profile: { cookie_controls_mode: block ? 1 : 0, block_third_party_cookies: block },
+        profile: {
+          cookie_controls_mode: block ? 1 : 0,
+          block_third_party_cookies: block,
+        },
       }),
     );
-    const chrome = spawn(chromePath(), chromeArgs(profile, port), { stdio: 'ignore' });
+    const chrome = spawn(chromePath(), chromeArgs(profile, port), {
+      stdio: 'ignore',
+    });
     const portFile = path.join(profile, 'DevToolsActivePort');
-    for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(50);
-    const [debugPort, wsPath] = fs.readFileSync(portFile, 'utf8').trim().split('\n');
+    for (let i = 0; i < 100 && !fs.existsSync(portFile); i++)
+      await sleep(50);
+    const [debugPort, wsPath] = fs
+      .readFileSync(portFile, 'utf8')
+      .trim()
+      .split('\n');
     const ws = new WebSocket(`ws://127.0.0.1:${debugPort}${wsPath}`);
     await new Promise((resolve, reject) => {
       ws.addEventListener('open', resolve, { once: true });
@@ -95,10 +123,16 @@ export class Browser {
     return browser;
   }
 
-  send(method: string, params: object = {}, sessionId?: string): Promise<Record<string, unknown>> {
+  send(
+    method: string,
+    params: object = {},
+    sessionId?: string,
+  ): Promise<Record<string, unknown>> {
     const id = ++this.#id;
     this.#ws.send(JSON.stringify({ id, method, params, sessionId }));
-    return new Promise((resolve, reject) => this.#pending.set(id, { resolve, reject }));
+    return new Promise((resolve, reject) =>
+      this.#pending.set(id, { resolve, reject }),
+    );
   }
 
   on(method: string, fn: Listener): () => void {
@@ -111,8 +145,13 @@ export class Browser {
   /** A new tab with every cookie cleared, so each test starts signed out. */
   async newPage(): Promise<Page> {
     await this.send('Storage.clearCookies');
-    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' });
-    const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
+    const { targetId } = await this.send('Target.createTarget', {
+      url: 'about:blank',
+    });
+    const { sessionId } = await this.send('Target.attachToTarget', {
+      targetId,
+      flatten: true,
+    });
     const page = new Page(this, String(sessionId), String(targetId));
     await page.send('Page.enable');
     await page.send('Runtime.enable');
@@ -171,7 +210,8 @@ export class Page {
       awaitPromise: true,
       returnByValue: true,
     });
-    if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails));
+    if (r.exceptionDetails)
+      throw new Error(JSON.stringify(r.exceptionDetails));
     return (r.result as { value: T }).value;
   }
 
@@ -182,11 +222,15 @@ export class Page {
       deviceScaleFactor: 2,
       mobile: false,
     });
-    const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
+    const { data } = await this.send('Page.captureScreenshot', {
+      format: 'png',
+    });
     fs.writeFileSync(file, Buffer.from(String(data), 'base64'));
   }
 
   async close() {
-    await this.browser.send('Target.closeTarget', { targetId: this.targetId });
+    await this.browser.send('Target.closeTarget', {
+      targetId: this.targetId,
+    });
   }
 }

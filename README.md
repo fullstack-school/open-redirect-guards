@@ -52,7 +52,7 @@ Parse the value against your own origin, compare origins, and redirect to the pa
 
 <!-- include: src/guards.ts#safeRedirect -->
 ```ts
-/** The fix: parse, compare origins, redirect to the parsed absolute URL. Anything else goes home. */
+/** The fix: redirect to the parsed absolute URL. */
 'parsed-href': (next, origin) => {
   const home = `${origin}/`;
   try {
@@ -68,9 +68,13 @@ And test it against the payloads, not only `//`:
 
 <!-- include: test/guards.test.ts#safeRedirectTest -->
 ```ts
-test('the fix keeps every payload on the app and keeps real paths intact', () => {
+test('the fix keeps every payload on the app', () => {
   for (const payload of Object.values(PAYLOADS)) {
-    assert.equal(new URL(safe(payload, ORIGIN)).origin, ORIGIN, payload);
+    assert.equal(
+      new URL(safe(payload, ORIGIN)).origin,
+      ORIGIN,
+      payload,
+    );
   }
   for (const bad of [
     'https://evil.test/',
@@ -81,7 +85,10 @@ test('the fix keeps every payload on the app and keeps real paths intact', () =>
   ]) {
     assert.equal(new URL(safe(bad, ORIGIN)).origin, ORIGIN, bad);
   }
-  assert.equal(safe('/orders/42?tab=items#top', ORIGIN), `${ORIGIN}/orders/42?tab=items#top`);
+  assert.equal(
+    safe('/orders/42?tab=items#top', ORIGIN),
+    `${ORIGIN}/orders/42?tab=items#top`,
+  );
   assert.equal(safe('/billing', ORIGIN), `${ORIGIN}/billing`);
 });
 ```

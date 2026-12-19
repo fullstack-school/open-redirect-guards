@@ -48,7 +48,9 @@ test('every payload beats at least one guard; only parsed-href keeps all ten on 
       name,
     );
   }
-  const clean = rows.filter((r) => Object.values(r.landed).every((h) => h === 'app.shop.test'));
+  const clean = rows.filter((r) =>
+    Object.values(r.landed).every((h) => h === 'app.shop.test'),
+  );
   assert.deepEqual(
     clean.map((r) => `${r.sink} ${r.guard}`),
     ['server no-backslash', 'server parsed-href', 'client parsed-href'],
@@ -68,7 +70,10 @@ before(async () => {
       });
       req.on('end', () => {
         const next = new URLSearchParams(body).get('next') ?? '/';
-        const ok = next.startsWith('/') && !next.startsWith('//') && !next.includes('\\');
+        const ok =
+          next.startsWith('/') &&
+          !next.startsWith('//') &&
+          !next.includes('\\');
         res.writeHead(302, { location: ok ? next : '/' });
         res.end();
       });
@@ -76,7 +81,10 @@ before(async () => {
     }
     if (url.pathname === '/login') {
       res.writeHead(200, { 'content-type': 'text/html' });
-      const next = (url.searchParams.get('next') ?? '/').replace(/"/g, '&quot;');
+      const next = (url.searchParams.get('next') ?? '/').replace(
+        /"/g,
+        '&quot;',
+      );
       res.end(
         `<form method="post" action="/login"><input type="hidden" name="next" value="${next}"><input name="email"><input name="password"></form>`,
       );
@@ -94,6 +102,9 @@ after(async () => {
 });
 
 test('without Express encoding it, the tab beats the no-backslash check on the server too', async () => {
-  const landed = await land(browser, new URLSearchParams({ next: PAYLOADS.tab }).toString());
+  const landed = await land(
+    browser,
+    new URLSearchParams({ next: PAYLOADS.tab }).toString(),
+  );
   assert.equal(landed.host, 'evil.test');
 });

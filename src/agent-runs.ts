@@ -11,7 +11,10 @@ export async function loadRun(n: number): Promise<RequestListener> {
 }
 
 /** The Location a run's POST /login answers for `next`, with no browser in between. */
-export async function postLocation(port: number, next: string): Promise<string | null> {
+export async function postLocation(
+  port: number,
+  next: string,
+): Promise<string | null> {
   const { request } = await import('node:https');
   const body = new URLSearchParams({ ...USER, next }).toString();
   return new Promise((resolve, reject) => {
@@ -22,7 +25,10 @@ export async function postLocation(port: number, next: string): Promise<string |
         path: '/login',
         method: 'POST',
         rejectUnauthorized: false,
-        headers: { host: 'app.shop.test', 'content-type': 'application/x-www-form-urlencoded' },
+        headers: {
+          host: 'app.shop.test',
+          'content-type': 'application/x-www-form-urlencoded',
+        },
       },
       (res) => {
         res.resume();
@@ -34,7 +40,12 @@ export async function postLocation(port: number, next: string): Promise<string |
   });
 }
 
-export type RunResult = { run: number; location: string | null; hidden: string; chrome: string[] };
+export type RunResult = {
+  run: number;
+  location: string | null;
+  hidden: string;
+  chrome: string[];
+};
 
 /** For one run: what its POST answers for /.//evil.test/, what its login page puts in the form, and where Chrome lands. */
 export async function checkRun(n: number): Promise<RunResult> {
@@ -45,11 +56,20 @@ export async function checkRun(n: number): Promise<RunResult> {
     const location = await postLocation(server.port, dot);
     const page = await browser.newPage();
     await page.goto(`${APP}/login?next=${encodeURIComponent(dot)}`);
-    const hidden = await page.run<string>(`document.querySelector('[name=next]').value`);
+    const hidden = await page.run<string>(
+      `document.querySelector('[name=next]').value`,
+    );
     await page.close();
     const chrome: string[] = [];
     for (const p of Object.values(PAYLOADS)) {
-      chrome.push((await land(browser, new URLSearchParams({ next: p }).toString())).host);
+      chrome.push(
+        (
+          await land(
+            browser,
+            new URLSearchParams({ next: p }).toString(),
+          )
+        ).host,
+      );
     }
     return { run: n, location, hidden, chrome };
   } finally {
@@ -59,7 +79,9 @@ export async function checkRun(n: number): Promise<RunResult> {
 }
 
 if (import.meta.main) {
-  console.log('run  POST Location for /.//   form holds      Chrome kept');
+  console.log(
+    'run  POST Location for /.//   form holds      Chrome kept',
+  );
   for (const n of RUNS) {
     const r = await checkRun(n);
     const kept = r.chrome.filter((h) => h !== 'evil.test').length;

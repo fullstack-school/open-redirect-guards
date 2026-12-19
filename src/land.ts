@@ -12,7 +12,10 @@ export type Landing = { host: string; href: string };
  * and returns the page Chrome finally shows. `query` is everything after `/login?`, so a test can send any
  * parameter name an agent picked.
  */
-export async function land(browser: Browser, query: string): Promise<Landing> {
+export async function land(
+  browser: Browser,
+  query: string,
+): Promise<Landing> {
   const page = await browser.newPage();
   try {
     await page.goto(`${APP}/login?${query}`);
@@ -31,6 +34,10 @@ export async function land(browser: Browser, query: string): Promise<Landing> {
 }
 // #endregion land
 
-export function guardQuery(guard: string, sink: Sink, payload: string): string {
+export function guardQuery(
+  guard: string,
+  sink: Sink,
+  payload: string,
+): string {
   return new URLSearchParams({ next: payload, guard, sink }).toString();
 }

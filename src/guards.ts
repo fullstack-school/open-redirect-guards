@@ -10,19 +10,25 @@ export const GUARDS: Record<string, Guard> = {
   /** "Relative paths only", as one string test. */
   slash: (next) => (next.startsWith('/') ? next : '/'),
 
-  /** The check from GHSA-f42p-ffpq-jh5c: a path, but not a protocol-relative one. */
-  'no-double': (next) => (next.startsWith('/') && !next.startsWith('//') ? next : '/'),
+  /** GHSA-f42p-ffpq-jh5c: a path, but not protocol-relative. */
+  'no-double': (next) =>
+    next.startsWith('/') && !next.startsWith('//') ? next : '/',
 
-  /** Gemini's "strict relative check" (2026-12-18): no // and no backslash anywhere. */
+  /** Gemini's "strict relative check" (2026-12-18). */
   'no-backslash': (next) =>
-    next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/',
+    next.startsWith('/') &&
+    !next.startsWith('//') &&
+    !next.includes('\\')
+      ? next
+      : '/',
 
-  /** The CVE-2026-45566 shape: refuse anything with a scheme, then glue the value onto the origin. */
-  'prefix-origin': (next, origin) => (next.includes('://') ? '/' : `${origin}${next}`),
+  /** CVE-2026-45566: refuse a scheme, glue the rest on. */
+  'prefix-origin': (next, origin) =>
+    next.includes('://') ? '/' : `${origin}${next}`,
   // #endregion weak
 
   // #region parsedPath
-  /** Both engines' recommended fix (2026-12-18): parse, compare origins, redirect to the parsed path. */
+  /** Both engines' fix (2026-12-18): redirect to the path. */
   'parsed-path': (next, origin) => {
     try {
       const url = new URL(next, origin);
@@ -35,7 +41,7 @@ export const GUARDS: Record<string, Guard> = {
   // #endregion parsedPath
 
   // #region safeRedirect
-  /** The fix: parse, compare origins, redirect to the parsed absolute URL. Anything else goes home. */
+  /** The fix: redirect to the parsed absolute URL. */
   'parsed-href': (next, origin) => {
     const home = `${origin}/`;
     try {
