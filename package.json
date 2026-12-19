@@ -18,10 +18,10 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "typescript": "7.0.2"
   },
   "dependencies": {
