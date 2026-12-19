@@ -106,7 +106,8 @@ export class Browser {
       stdio: 'ignore',
     });
     const portFile = path.join(profile, 'DevToolsActivePort');
-    for (let i = 0; i < 100 && !fs.existsSync(portFile); i++)
+    // A cold Chrome on a CI runner can take several seconds to open its DevTools port.
+    for (let i = 0; i < 600 && !fs.existsSync(portFile); i++)
       await sleep(50);
     const [debugPort, wsPath] = fs
       .readFileSync(portFile, 'utf8')
