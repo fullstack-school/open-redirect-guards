@@ -1,0 +1,7 @@
+run  POST Location for /.//   form holds      Chrome kept
+1    "//evil.test/"        "//evil.test/"  5/5
+2    "//evil.test/"        "//evil.test/"  5/5
+3    "//evil.test/"        "//evil.test/"  5/5
+4    "/"                   "/"             5/5
+5    "//evil.test/"        "//evil.test/"  5/5
+6    "/"                   "/"             5/5

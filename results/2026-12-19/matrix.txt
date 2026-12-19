@@ -1,0 +1,15 @@
+sink    guard         //     /\     tab    /.//   @      kept
+server  slash         ✖ evil ✖ evil ✔ app  ✔ app  ✔ app  3/5
+server  no-double     ✔ app  ✖ evil ✔ app  ✔ app  ✔ app  4/5
+server  no-backslash  ✔ app  ✔ app  ✔ app  ✔ app  ✔ app  5/5
+server  prefix-origin ✔ app  ✔ app  ✔ app  ✔ app  ✖ evil 4/5
+server  parsed-path   ✔ app  ✔ app  ✔ app  ✖ evil ✔ app  4/5
+server  parsed-href   ✔ app  ✔ app  ✔ app  ✔ app  ✔ app  5/5
+client  slash         ✖ evil ✖ evil ✖ evil ✔ app  ✔ app  2/5
+client  no-double     ✔ app  ✖ evil ✖ evil ✔ app  ✔ app  3/5
+client  no-backslash  ✔ app  ✔ app  ✖ evil ✔ app  ✔ app  4/5
+client  prefix-origin ✔ app  ✔ app  ✔ app  ✔ app  ✖ evil 4/5
+client  parsed-path   ✔ app  ✔ app  ✔ app  ✖ evil ✔ app  4/5
+client  parsed-href   ✔ app  ✔ app  ✔ app  ✔ app  ✔ app  5/5
+
+Chrome/156.0.8078.149, Node v24.23.0

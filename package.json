@@ -1,0 +1,31 @@
+{
+  "name": "open-redirect-guards",
+  "private": true,
+  "type": "module",
+  "description": "Six checks for a post-login ?next= run in headless Chrome against five open redirect payloads: where the browser lands, and the guard that holds.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "matrix": "node src/matrix.ts",
+    "agent-runs": "node src/agent-runs.ts",
+    "screenshot": "node src/screenshot.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0"
+  }
+}
