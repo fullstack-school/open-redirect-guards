@@ -8,7 +8,7 @@
     "node": ">=24.7"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "test": "node --test --test-concurrency=1 --test-timeout=120000 --test-force-exit test/*.test.ts",
     "matrix": "node src/matrix.ts",
     "agent-runs": "node src/agent-runs.ts",
     "screenshot": "node src/screenshot.ts",

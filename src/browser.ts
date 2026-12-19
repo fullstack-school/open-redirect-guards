@@ -130,9 +130,23 @@ export class Browser {
   ): Promise<Record<string, unknown>> {
     const id = ++this.#id;
     this.#ws.send(JSON.stringify({ id, method, params, sessionId }));
-    return new Promise((resolve, reject) =>
-      this.#pending.set(id, { resolve, reject }),
-    );
+    return new Promise((resolve, reject) => {
+      // A DevTools call that never answers fails the test instead of hanging CI.
+      const timer = setTimeout(() => {
+        this.#pending.delete(id);
+        reject(new Error(`${method} got no answer in 15 s`));
+      }, 15_000);
+      this.#pending.set(id, {
+        resolve: (v) => {
+          clearTimeout(timer);
+          resolve(v);
+        },
+        reject: (e) => {
+          clearTimeout(timer);
+          reject(e);
+        },
+      });
+    });
   }
 
   on(method: string, fn: Listener): () => void {
@@ -160,8 +174,12 @@ export class Browser {
 
   async close() {
     this.#ws.close();
-    this.#chrome.kill();
-    await new Promise((r) => this.#chrome.once('exit', r));
+    const chrome = this.#chrome;
+    if (chrome.exitCode === null && chrome.signalCode === null) {
+      const exited = new Promise((r) => chrome.once('exit', r));
+      chrome.kill();
+      await Promise.race([exited, sleep(5000)]);
+    }
     fs.rmSync(this.#profile, { recursive: true, force: true });
   }
 }
